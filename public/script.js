@@ -5672,7 +5672,7 @@ export async function Generate(type, { automatic_trigger, force_name2, quiet_pro
         }
     }
 
-    async function followUpToolCalls({ invocations, isStopped }) {
+    async function followUpToolCalls({ invocations, isStopped, endTurn }) {
         const swipeMessage = type === 'swipe' ? chat.at(-1) : null;
         await ToolManager.saveFunctionToolInvocations(invocations, swipeMessage);
         if (swipeMessage && invocations.length) {
@@ -5680,7 +5680,7 @@ export async function Generate(type, { automatic_trigger, force_name2, quiet_pro
             renderSwipeToolCalls(swipeMessage, chatElement.children('.mes').last());
             await eventSource.emit(event_types.TOOL_CALLS_RENDERED, invocations);
         }
-        if (isStopped) {
+        if (isStopped || endTurn) {
             await saveChatConditional();
             unblockGeneration(type);
             return;
